@@ -1,0 +1,16 @@
+# Frame id for the camera
+frame_id: head_rgbd_sensor_rgb_frame
+# Topic of the RGB image stream
+color_topic: /hsrb/head_rgbd_sensor/rgb/image_rect_color
+# Topic of the depth image stream
+depth_topic: /hsrb/head_rgbd_sensor/depth_registered/image_rect_raw
+# Threshold angle to detect pointing
+arm_angle_thresh: 140
+# Length of the pointing vector
+arrow_length: 2.0
+# Complexity of the pose detection model
+model_complexity: 1
+# Minum confidence for the detection
+min_detection_confidence: 0.9
+# Whether to treat the input as batch fo static images
+static_image_mode: False

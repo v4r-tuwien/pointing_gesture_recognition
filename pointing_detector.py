@@ -23,7 +23,7 @@ from sensor_msgs.msg import Image, CameraInfo
 from visualization_msgs.msg import Marker
 from geometry_msgs.msg import Point
 from cv_bridge import CvBridge, CvBridgeError
-from object_detector_msgs.srv import estimate_pointing_gesture
+from object_detector_msgs.srv import estimate_pointing_gesture, estimate_pointing_gestureResponse
 
 import cv2
 import numpy as np
@@ -46,8 +46,8 @@ class PointingDetector:
                 ):
 
         self.camera_info = np.asarray(rospy.get_param('/pose_estimator/intrinsics'))
-        self.depth_encoding = rospy.get_param('/pose_estimator/depth_encoding')
-        self.depth_scale = rospy.get_param('/pose_estimator/depth_scale')        
+        self.depth_encoding = "16UC1" #rospy.get_param('/pose_estimator/depth_encoding')
+        self.depth_scale = 1000 # rospy.get_param('/pose_estimator/depth_scale')        
         self.frame_id = frame_id
         self.color_topic = color_topic
         self.depth_topic = depth_topic
@@ -203,6 +203,7 @@ class PointingDetector:
 
         # If the full arm is detected perform angle calculation and set points to publish
         if is_full_arm:
+            rospy.loginfo("Full arm detected")
             arm_angle = get_arm_angle(arm_keypoints_cc[0], arm_keypoints_cc[1], arm_keypoints_cc[2])
             
             # Set the is_pointing indicator to True if the angle is larger than the threshold
@@ -245,6 +246,7 @@ class PointingDetector:
                 self.lines.points.append(point)
 
             # Publish the arrow and line markers and pointing indicator
+            rospy.loginfo("Publishing pointing gesture data")
             self.arrow_shoulder.header.stamp = rospy.Time.now()
             self.pub_arrow_shoulder.publish(self.arrow_shoulder)
             self.arrow_elbow.header.stamp = rospy.Time.now()
@@ -260,7 +262,10 @@ class PointingDetector:
             wrist_point = Point()
             set_point(wrist_point, arm_keypoints_cc[2])
 
-            return shoulder_point, elbow_point, wrist_point        
+            return estimate_pointing_gestureResponse(shoulder_point, elbow_point, wrist_point)
+        else:
+            rospy.logwarn("Full arm not detected")
+            return estimate_pointing_gestureResponse()
 
 def parse_opt():
     parser = argparse.ArgumentParser()
